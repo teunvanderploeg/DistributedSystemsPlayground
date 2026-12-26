@@ -175,3 +175,28 @@ test("reduced motion starts paused and malformed recordings fail visibly", async
   await click(page, "Dismiss")
   await expect(page.locator(".server")).toHaveCount(5)
 })
+
+test("rack renders decode and track leadership and power changes", async ({ page }) => {
+  await start(page)
+  const rack = page.locator(".server image")
+  await expect(rack.nth(0)).toHaveAttribute("href", /leader\.webp$/)
+  await expect(rack.nth(1)).toHaveAttribute("href", /follower\.webp$/)
+  const sizes = await page.evaluate(async () =>
+    Promise.all(
+      ["follower", "candidate", "leader", "offline"].map(async (state) => {
+        const img = new Image()
+        img.src = "./hardware/" + state + ".webp"
+        await img.decode()
+        return img.naturalWidth
+      }),
+    ),
+  )
+  expect(sizes.every((size) => size >= 600)).toBe(true)
+  await page.getByTitle("Pause", { exact: true }).click()
+  await page.locator(".server").first().click()
+  await click(page, "Kill node")
+  await expect(rack.nth(0)).toHaveAttribute("href", /offline\.webp$/)
+  await expect(page.locator(".replicaTitle image")).toHaveAttribute("href", /offline\.webp$/)
+  await click(page, "Recover node")
+  await expect(rack.nth(0)).toHaveAttribute("href", /follower\.webp$/)
+})

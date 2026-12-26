@@ -28,7 +28,7 @@ const lessons: Record<Mode, [string, string][]> = {
       "Send a key and value. Gold cells are pending. To advance commitment, a leader needs three copies of an entry from its current term. Earlier entries become committed with it. Select a server to see its applied store.",
     ],
     [
-      "What are the envelopes?",
+      "What are the moving arrows?",
       "Mint carries heartbeats, gold carries log entries, blue acknowledges replication and purple represents votes. Pause and select one, or use Messages to inspect recent traffic.",
     ],
   ],

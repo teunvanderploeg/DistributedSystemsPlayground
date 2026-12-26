@@ -204,7 +204,6 @@ header button svg {
 .brand img {
   width: 35px;
   height: 37px;
-  image-rendering: pixelated;
 }
 .brand:after {
   content: "";
@@ -284,14 +283,12 @@ main {
   min-width: 0;
   overflow: hidden;
   isolation: isolate;
-  background-color: var(--paper);
-  background-image: radial-gradient(circle, #bbd1cc 1px, transparent 1.15px);
-  background-size: 22px 22px;
-  background-position: center;
+  background-color: #e4ebef;
+  background-image: radial-gradient(ellipse at 42% 42%, #fafcfc 0%, #f5f8fa88 53%, transparent 85%);
   transition: background-color 0.45s;
 }
 .board.outage {
-  background-color: #ebdeda;
+  background-color: #edd7d5;
 }
 .viewport {
   position: absolute;
@@ -445,7 +442,7 @@ button.danger:hover:enabled {
   font-size: 12.5px;
   gap: 8px;
   padding: 7px 8px;
-  background: #f0f6f4df;
+  background: #f3f7f9df;
   border-radius: 6px;
 }
 .hint svg {
@@ -462,32 +459,46 @@ button.danger:hover:enabled {
   stroke-linecap: round;
   pointer-events: none;
 }
-.wire .under {
-  stroke: #f6faf8;
+.wire {
+  --sheath: #a3b2bb;
+  --core: #bdcbd3;
+  --highlight: #dee7eb;
+}
+.wire.active {
+  --sheath: #126858;
+  --core: #13b398;
+  --highlight: #7ce6cb;
+}
+.wire .cableShadow {
+  stroke: #263e51;
+  opacity: 0.12;
   stroke-width: 8;
+  transform: translate(1px, 2.4px);
+}
+.wire .under {
+  stroke: var(--sheath);
+  stroke-width: 6.5;
 }
 .wire .cable {
-  stroke: #9cb7b6;
-  stroke-width: 3;
-  stroke-dasharray: 6 7;
+  stroke: var(--core);
+  stroke-width: 4.7;
 }
-.wire.active .under {
-  stroke: #3e756e;
-  stroke-width: 7;
+.wire .glint {
+  stroke: var(--highlight);
+  stroke-width: 1.55;
+  transform: translate(-0.6px, -1.2px);
 }
-.wire.active .cable {
-  stroke: #a1e5cc;
-  stroke-width: 3;
-  stroke-dasharray: none;
+.wire.hot,
+.wire.broken {
+  --sheath: #bd5348;
+  --core: #ef7b6e;
+  --highlight: #ffb6a5;
 }
-.wire.broken .cable,
-.wire.hot .cable {
-  stroke: #ec7062;
-  stroke-dasharray: 9 7;
-  stroke-width: 4;
+.wire.broken polyline:not(.target) {
+  stroke-dasharray: 12 11;
 }
-.wire.dead .cable {
-  opacity: 0.45;
+.wire.dead {
+  opacity: 0.48;
 }
 .wire .target {
   stroke: transparent;
@@ -502,18 +513,20 @@ button.danger:hover:enabled {
   pointer-events: none;
 }
 .server text {
-  fill: var(--ink);
   font-family: Inter, sans-serif;
   letter-spacing: -0.04em;
 }
-.server .body {
-  transition: transform 0.16s;
+.server .nodeLabel rect:last-of-type {
+  transition: stroke 0.12s;
 }
-.server:hover .body,
-.server:focus-visible .body {
-  transform: translateY(-5px);
+.server:hover .nodeLabel rect:last-of-type {
+  stroke: #0da68a;
+  stroke-width: 2.5px;
 }
-.server:focus-visible {
+.replicaTitle > svg {
+  overflow: visible;
+}
+.server:focus {
   outline: none;
 }
 .server:focus-visible .nodeLabel rect:last-of-type,
@@ -1428,9 +1441,6 @@ footer {
   .settings {
     left: -69px;
   }
-  .board {
-    background-size: 16px 16px;
-  }
   .viewport {
     inset: 50px -6% 40px;
   }
@@ -1598,15 +1608,5 @@ footer {
   }
   aside:not(.expanded) .cluster .stats {
     margin-top: 0;
-  }
-}
-.wire.hot .cable {
-  stroke: #ec7062;
-  stroke-dasharray: 9 7;
-  stroke-width: 4;
-}
-@media (prefers-reduced-motion: reduce) {
-  .wreck {
-    display: none;
   }
 }

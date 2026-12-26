@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent } from "react"
-import { Scenery, Server } from "./Art"
+import { Crown } from "lucide-react"
+import { Floor, Server } from "./Art"
 import { act, ids, role, type World, type Packet } from "./engine"
 
 type Point = [number, number]
@@ -42,12 +43,36 @@ const bypass: Record<string, Point[]> = {
     [250, 479],
   ],
 }
+// Sample each rounded corner once. Rendering, packet positions and the
+// scissors gesture all use the same path, even on bends.
+function rounded(points: Point[]): Point[] {
+  const path = [points[0]]
+  for (let i = 1; i < points.length - 1; i++) {
+    const [x, y] = points[i]
+    function towards([u, v]: Point): Point {
+      const k = Math.min(0.48, 34 / Math.hypot(u - x, v - y))
+      return [x + (u - x) * k, y + (v - y) * k]
+    }
+    const a = towards(points[i - 1]),
+      b = towards(points[i + 1])
+    for (let j = 0; j <= 10; j++) {
+      const t = j / 10,
+        s = 1 - t
+      path.push([
+        s * s * a[0] + 2 * s * t * x + t * t * b[0],
+        s * s * a[1] + 2 * s * t * y + t * t * b[1],
+      ])
+    }
+  }
+  path.push(points[points.length - 1])
+  return path
+}
 export const links = ids.flatMap((a) =>
   ids
     .filter((b) => a < b)
     .map((b) => {
       const key = String(a) + b
-      const path = [centers[a], ...(bypass[key] ?? []), centers[b]]
+      const path = rounded([centers[a], ...(bypass[key] ?? []), centers[b]])
       const lengths = path.slice(1).map(([x, y], i) => Math.hypot(path[i][0] - x, path[i][1] - y))
       const length = lengths.reduce((x, y) => x + y)
       function point(t: number): Point {
@@ -62,7 +87,21 @@ export const links = ids.flatMap((a) =>
         }
         return path.at(-1)!
       }
-      return { a, b, key, path, point, line: path.map((x) => x.join(",")).join(" ") }
+      function orientation(t: number) {
+        const [x, y] = point(t - 0.005),
+          [u, v] = point(t + 0.005)
+        return (Math.atan2(v - y, u - x) * 180) / Math.PI
+      }
+      return {
+        a,
+        b,
+        key,
+        path,
+        point,
+        orientation,
+        length,
+        line: path.map((x) => x.join(",")).join(" "),
+      }
     }),
 )
 function side(a: Point, b: Point, c: Point) {
@@ -82,15 +121,15 @@ function packetColor(p: Packet) {
   switch (p.rpc.kind) {
     case "RequestVote":
     case "Vote":
-      return "#bd91ff"
+      return "#8753de"
     case "Ack":
     case "Receipt":
     case "Ballot":
-      return "#7abaff"
+      return "#267ada"
     case "AppendEntries":
-      if (p.rpc.entries?.length) return "#ffca48"
+      if (p.rpc.entries?.length) return "#df8b06"
   }
-  return "#34edb0"
+  return "#008d72"
 }
 export function Stage({
   w,
@@ -142,7 +181,7 @@ export function Stage({
       onPointerUp={stop}
       onPointerCancel={() => setDrag(null)}
     >
-      <Scenery />
+      <Floor />
       {links
         .slice()
         .reverse()
@@ -165,8 +204,10 @@ export function Stage({
                 (broken ? "broken" : dead ? "dead" : main ? "active" : "")
               }
             >
+              <polyline points={line} className="cableShadow" />
               <polyline points={line} className="under" />
               <polyline points={line} className="cable" />
+              <polyline points={line} className="glint" />
               <polyline
                 points={line}
                 data-link={key}
@@ -196,8 +237,13 @@ export function Stage({
         })}
       {w.packets.map((p) => {
         const link = links.find((l) => [l.a, l.b].includes(p.from) && [l.a, l.b].includes(p.to))!
-        const progress = 0.17 + (0.66 * (w.now - p.start)) / (p.end - p.start)
-        const [x, y] = link.point(link.a === p.from ? progress : 1 - progress)
+        // Keep moving arrows clear of the cabinet at each end.
+        const margin = 96 / link.length
+        const travel = margin + ((1 - 2 * margin) * (w.now - p.start + 0.5)) / (p.end - p.start)
+        const forward = link.a === p.from
+        const progress = forward ? travel : 1 - travel
+        const [x, y] = link.point(progress)
+        const angle = link.orientation(progress) + (forward ? 0 : 180)
         return (
           <g
             key={p.id}
@@ -207,14 +253,18 @@ export function Stage({
             onClick={() => onPacket(p)}
           >
             <title>{p.rpc.kind + " · N" + (p.from + 1) + " → N" + (p.to + 1)}</title>
-            <circle r="17" fill="transparent" />
-            <path
-              fill={packetColor(p)}
-              stroke="#182e3d"
-              strokeWidth="2.8"
-              d="M-9-5h3v-3H6v3h3V6H6v2H-6V6h-3z"
-            />
-            <path stroke="#203845" strokeWidth="2" fill="none" d="M-7 -5L0 1L7 -5" />
+            <circle r="17" fill={packetColor(p)} opacity=".13" />
+            <g transform={"rotate(" + angle + ")"}>
+              <circle r="10.5" fill={packetColor(p)} stroke="white" strokeWidth="2" />
+              <path
+                d="M-5 0H4M0 -4L4 0L0 4"
+                stroke="white"
+                strokeWidth="2.2"
+                fill="none"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </g>
           </g>
         )
       })}
@@ -223,7 +273,7 @@ export function Stage({
         const leader = n.role === "Leader" && n.up
         const isolated = n.up && ids.every((i) => i === n.id || w.cut[i][n.id] || !w.nodes[i].up)
         const tag = isolated ? "Isolated" : role(w, n)
-        const width = 60 + tag.length * 8.6
+        const width = (leader ? 73 : 64) + tag.length * 8.4
         const focused = selected === n.id
         return (
           <g
@@ -242,96 +292,43 @@ export function Stage({
               }
             }}
           >
-            <ellipse rx="87" ry="64" cy="-23" fill="transparent" />
-            {!n.up && (
-              <g className="wreck" pointerEvents="none">
-                {Array.from({ length: 14 }, (_, i) => {
-                  const theta = (Math.PI * 2 * i) / 14
-                  const t =
-                    w.recovery === null
-                      ? 1
-                      : Math.min(1, Math.max(0, 1 - (w.recovery - w.now) / 104) * 3)
-                  const x = Math.cos(theta) * (105 + (i % 3) * 17) * t
-                  const y = Math.sin(theta) * (120 + (i % 2) * 34) * t - 185 * t + 232 * t * t
-                  return (
-                    w.recovery !== null &&
-                    t < 1 && (
-                      <rect
-                        key={i}
-                        x={x}
-                        y={y - 22}
-                        width={i % 2 ? 12 : 8}
-                        height={i % 2 ? 12 : 8}
-                        opacity={Math.min(1, (1 - t) * 4)}
-                        fill={["#eb5545", "#ffab37", "#153440"][i % 3]}
-                      />
-                    )
-                  )
-                })}
-                {[0, 1, 2].map((i) => {
-                  const t = ((w.now + i * 19 + n.id * 5) % 58) / 58
-                  return (
-                    <path
-                      key={i}
-                      transform={
-                        "translate(" +
-                        (27 + 12 * Math.sin(t * 5)) +
-                        " " +
-                        (-83 - t * 68) +
-                        ") scale(" +
-                        (1 + t) +
-                        ")"
-                      }
-                      fill="#556975"
-                      opacity={0.65 * (1 - t)}
-                      d="M-5 0v-6h5v-6h8v4h6v8z"
-                    />
-                  )
-                })}
-              </g>
-            )}
-            <g className="body">
-              <g
-                transform={leader ? "translate(-72 -101) scale(3.28)" : "translate(-64 -89) scale(2.92)"}
-              >
-                <Server
-                  leader={leader}
-                  down={!n.up}
-                  candidate={n.role === "Candidate"}
-                  selected={focused}
-                />
-              </g>
-            </g>
-            <g className="nodeLabel" transform={"translate(" + -width / 2 + " 42)"}>
-              <rect y="2" rx="8" width={width} height="32" fill="#1e3341" opacity=".12" />
+            <rect x="-76" y="-117" width="152" height="150" rx="22" fill="transparent" />
+            <Server role={n.role} up={n.up} selected={focused} />
+            <g className="nodeLabel" transform={"translate(" + -width / 2 + " 47)"}>
+              <rect y="2" rx="9" width={width} height="32" fill="#183748" opacity=".09" />
               <rect
-                rx="8"
+                rx="9"
                 width={width}
                 height="32"
-                fill={!n.up || isolated ? "#ffede8" : leader ? "#fff1c8" : "#ffffff"}
-                stroke={!n.up || isolated ? "#d55d51" : leader ? "#b7872a" : "#9db3b5"}
-                strokeWidth="1.5"
+                fill={!n.up || isolated ? "#fff1ef" : leader ? "#142f39" : "#fff"}
+                stroke={!n.up || isolated ? "#db7d70" : leader ? "#142f39" : "#c3d0d6"}
+                strokeWidth="1.2"
               />
-              <text x="10" y="21.5" fontSize="16" fontWeight="750">
-                N{n.id + 1}
-              </text>
-              <circle
-                cx="43"
-                cy="16"
-                r="4"
-                fill={
-                  !n.up || isolated
-                    ? "#da4b40"
-                    : leader
-                      ? "#eda411"
-                      : n.role === "Candidate"
-                        ? "#9864ed"
-                        : "#11ac82"
-                }
-              />
-              <text x="54" y="21.5" fontSize="15.5" fontWeight="550">
-                {tag}
-              </text>
+              <g fill={!n.up || isolated ? "#af382a" : leader ? "#fff" : "#253c4a"}>
+                <text x="11" y="21.4" fontSize="16" fontWeight="730">
+                  N{n.id + 1}
+                </text>
+                {leader ? (
+                  <Crown
+                    x="39"
+                    y="7"
+                    width="17"
+                    height="17"
+                    fill="#ffc34c"
+                    stroke={isolated ? "#985408" : "#ffc34c"}
+                  />
+                ) : (
+                  <circle
+                    cx="44"
+                    cy="16"
+                    r="4"
+                    fill={!n.up || isolated ? "#dc5c4c" : n.role === "Candidate" ? "#9460cd" : "#16ad8d"}
+                  />
+                )}
+                <text x={leader ? 63 : 55} y="21.4" fontSize="15" fontWeight="550">
+                  {tag}
+                </text>
+              </g>
             </g>
           </g>
         )

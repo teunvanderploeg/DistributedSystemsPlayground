@@ -415,8 +415,8 @@ function ReplicaPanel({
   return (
     <>
       <div className="replicaTitle">
-        <svg width="73" height="90" viewBox="-1 -16 49 62">
-          <Server leader={n.role === "Leader"} down={!n.up} />
+        <svg width="105" height="94" viewBox="-94 -135 188 177" aria-hidden="true">
+          <Server role={n.role} up={n.up} />
         </svg>
         <div>
           <h2>Node {n.id + 1}</h2>
