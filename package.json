@@ -8,11 +8,12 @@
     "dev": "npm run wasm && vite",
     "build": "npm run wasm && tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "cargo test --locked && npm run build && playwright test",
+    "test": "cargo test --locked && npm run build && playwright test && node scripts/parity.mjs",
     "local": "npm run wasm && cargo build --locked --release --bin replica && node scripts/cluster.mjs",
     "bench": "cargo run --locked --release --bin measure && npm run wasm && node scripts/measure.mjs",
     "check": "prettier --check src tests scripts *.ts *.json index.html docs/watch.html",
-    "format": "prettier --write src tests scripts *.ts *.json index.html docs/watch.html"
+    "format": "prettier --write src tests scripts *.ts *.json index.html docs/watch.html",
+    "parity": "npm run wasm && cargo build --locked --release --bin replica && node scripts/parity.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.0",

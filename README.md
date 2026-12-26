@@ -76,13 +76,14 @@ Local tabs share one cluster. Stop the local command before running the browser 
 ```sh
 npx playwright install chromium
 npm test          # Rust tests, release WASM, type check, Vite build and browser tests
+npm run parity    # standalone comparison of WASM and five native workers
 npm run check     # formatting
 npm run bench     # native scheduling and the WASM snapshot path
 npm run build     # static app in dist/
 npm run preview   # serve the production build
 ```
 
-The [Rust suite](engine/tests/protocol.rs) checks safety under churn across 64 seeds and byte-for-byte replay across 32 seeds. [Browser tests](tests/lab.spec.ts) exercise the production UI and verify that a recovered local worker gets a new PID and retains committed data. [CI](.github/workflows/verify.yml) runs both suites before publishing to GitHub Pages.
+The [Rust suite](engine/tests/protocol.rs) checks safety under churn across 64 seeds and byte-for-byte replay across 32 seeds. [Browser tests](tests/lab.spec.ts) exercise the production UI and verify that a recovered local worker gets a new PID and retains committed data. The [cross-runtime test](scripts/parity.mjs) compares all 1,911 snapshots of a failure trace between WASM and five native workers. [CI](.github/workflows/verify.yml) runs all three checks before publishing to GitHub Pages.
 
 On an Apple M1 Pro, the native workload took **31.90 ms** for 256,000 simulated ticks. The WASM workload took **116.71 ms** for 2,400 complete JSON snapshots in Node. These are medians of 11 trials with different workloads. [Measurement setup and ranges](docs/engineering.md#performance) explain what each includes.
 

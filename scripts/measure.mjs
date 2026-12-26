@@ -1,21 +1,7 @@
 // Measure the entire JSON round trip in V8, excluding module load and DOM work.
-import { readFile } from "node:fs/promises"
+import { bytes, twoCrowns, roundTrip } from "./wasm.mjs"
 import { gzipSync } from "node:zlib"
 import { strict as assert } from "node:assert"
-const bytes = await readFile("public/engine.wasm")
-const twoCrowns = JSON.parse(await readFile("src/two-crowns.json", "utf8"))
-const {
-  instance: { exports: engine },
-} = await WebAssembly.instantiate(bytes)
-const encoder = new TextEncoder()
-const decoder = new TextDecoder()
-function roundTrip(command) {
-  const b = encoder.encode(JSON.stringify(command))
-  const ptr = engine.reserve(b.length)
-  new Uint8Array(engine.memory.buffer, ptr, b.length).set(b)
-  const length = engine.execute()
-  return JSON.parse(decoder.decode(new Uint8Array(engine.memory.buffer, engine.output(), length)))
-}
 
 function trial() {
   roundTrip({ op: "new", ...twoCrowns, now: 0 })
