@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="554" viewBox="0 0 1120 554" role="img" aria-labelledby="heading body">
+  <title id="heading">Two hosts for one Rust state machine</title>
+  <desc id="body">The TypeScript workbench calls a WebAssembly timeline in a browser, or exchanges commands and events with a loopback bridge. The local Rust supervisor routes messages between five child processes. Each path runs the same Rust node transition.</desc>
+  <defs>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#bdd5ce"/></pattern>
+    <g id="server" stroke="#172c37" stroke-width="2.5">
+      <path d="M0 10L18 1L41 8V33L23 42L0 35Z" fill="#eaf4f5"/>
+      <path d="M23 17V42L41 33V8Z" fill="#93b3c5"/>
+      <path d="M0 10L23 17L41 8M0 19L23 26L41 17M0 27L23 34L41 25" fill="none"/>
+      <path d="M4 13L19 17V22L4 18Z" fill="#172c37" stroke="none"/>
+      <path d="M7 15V18M14 17V20" stroke="#4de5b5"/>
+    </g>
+    <g id="fleet">
+      <use href="#server"/><use href="#server" x="76"/><use href="#server" x="152"/><use href="#server" x="228"/><use href="#server" x="304"/>
+    </g>
+    <g id="arrow" fill="#507478"><path d="M-6 7L0 0L6 7H1.5V27H6L0 34L-6 27H-1.5V7Z"/></g>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#172c37;text-anchor:middle}
+      .title{font-size:23px;font-weight:bold}
+      .copy{font-size:17px;fill:#46606a}
+      .light{fill:#fff}
+      .mint{fill:#8cf3d0}
+      .label{font:16px monospace;fill:#1e6357}
+    </style>
+  </defs>
+  <rect width="1120" height="554" rx="18" fill="#eff6f4"/>
+  <rect width="1120" height="554" rx="18" fill="url(#grid)"/>
+  <rect x="36" y="24" width="1048" height="80" rx="12" fill="#152d39"/>
+  <text class="title light" x="560" y="58">TypeScript workbench</text>
+  <text class="copy mint" x="560" y="84">Inputs, SVG network, replica state and message inspector</text>
+  <use href="#arrow" x="285" y="110"/><use href="#arrow" x="835" y="110"/>
+  <g stroke="#b1c9c3" stroke-width="1.5" fill="#fff">
+    <rect x="36" y="150" width="498" height="255" rx="14"/>
+    <rect x="586" y="150" width="498" height="255" rx="14"/>
+  </g>
+  <text class="title" x="285" y="190">Browser simulation</text>
+  <text class="title" x="835" y="190">Local Raft cluster</text>
+  <text class="copy" x="285" y="219">A WebAssembly call returns a snapshot</text>
+  <text class="copy" x="835" y="219">HTTP commands and server-sent events</text>
+  <rect x="67" y="240" width="436" height="44" rx="8" fill="#dcf8ef"/>
+  <rect x="617" y="240" width="436" height="44" rx="8" fill="#dcf8ef"/>
+  <text class="label" x="285" y="268">Timeline → World → Memory</text>
+  <text class="label" x="835" y="268">Node.js → Rust supervisor → pipes</text>
+  <use href="#fleet" x="112" y="301"/><use href="#fleet" x="662" y="301"/>
+  <text class="copy" x="285" y="378">Five replicas in one WASM instance</text>
+  <text class="copy" x="835" y="378">Five stateful Rust worker processes</text>
+  <use href="#arrow" x="285" y="411"/><use href="#arrow" x="835" y="411"/>
+  <rect x="36" y="451" width="1048" height="80" rx="12" fill="#b9f4df" stroke="#81cdb3"/>
+  <text class="title" x="560" y="484">Shared Rust transition</text>
+  <text class="label" x="560" y="511">Node::handle(mode, tick, input) → state changes + messages + explanations</text>
+</svg>
