@@ -79,12 +79,12 @@
         appends city = Tokyo locally. The yellow cell stays pending.
       </p>
       <p>
-        Three votes elect N3. The majority commits city = Lima. When the partition heals, N1 sees a newer
+        Three votes elect N2. The majority commits city = Lima. When the partition heals, N1 sees a newer
         term and replaces its uncommitted suffix. Its store now agrees with the other four.
       </p>
       <p>
         Rewinding to the split and playing the same inputs reproduces the election. All five nodes crash,
-        then restart in sequence. N2 wins a new term. N1 still has city = Lima in its store.
+        then restart in sequence. N1 wins a new term and still has city = Lima in its store.
       </p>
     </details>
   </body>

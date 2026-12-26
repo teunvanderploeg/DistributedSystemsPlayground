@@ -71,6 +71,8 @@ Local tabs share one cluster. Stop the local command before running the browser 
 
 [Node transitions](engine/src/node.rs) implement elections, log matching, current-term majority commits and ordered state machine application. The [world and timeline](engine/src/world.rs) own packet scheduling, fault injection and checkpoints. The [process host](engine/src/bin/replica.rs) runs those transitions over line-framed pipes. The [engineering notes](docs/engineering.md) trace a conflict tick by tick, explain the replay contract and cover failure boundaries.
 
+The [editable Blender scene](art/Quorum.blend) contains the rack, switch, drive trays and patch cables. Blender renders four lighting and trim variants. The browser selects one for each replica and draws live traffic along the cables you can cut. [See how the hardware and poster are made.](art/README.md)
+
 ## Verify and measure
 
 ```sh

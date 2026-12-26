@@ -25,7 +25,7 @@ A tick represents 25 ms. The times below come from running the saved inputs thro
 | 682 | N1 steps down and repairs its suffix | N1 sees a newer term and an entry that conflicts at index 5. The common prefix through 4 survives. |
 | 721 | All stores contain Lima | Every replica has applied through index 6. Tokyo never reached the replicated state machine. |
 
-The [trailer](https://teunvanderploeg.github.io/DistributedSystemsPlayground/watch.html) is another live take. Its partition happens at a different tick and N3 wins the next term. The seed fixes random choices. The input times determine when the system consumes them.
+In the [trailer](https://teunvanderploeg.github.io/DistributedSystemsPlayground/watch.html), the partition also begins at tick 423. The Tokyo write comes 33 ticks later, and the links stay down until tick 735. N2 wins term 2 in both runs. The video continues through a full cluster restart and shows N1 leading term 3 with Lima still in its store.
 
 ## The boundary that makes replay possible
 
