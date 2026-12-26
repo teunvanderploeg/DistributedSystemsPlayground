@@ -1,0 +1,35 @@
+{
+  "name": "quorum-playground",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "wasm": "cargo build --locked --release --lib --target wasm32-unknown-unknown && node -e \"require('fs').copyFileSync('target/wasm32-unknown-unknown/release/quorum.wasm','public/engine.wasm')\"",
+    "dev": "npm run wasm && vite",
+    "build": "npm run wasm && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "cargo test --locked && npm run build && playwright test",
+    "local": "npm run wasm && cargo build --locked --release --bin replica && node scripts/cluster.mjs",
+    "bench": "cargo run --locked --release --bin measure",
+    "check": "prettier --check src tests scripts *.ts *.json index.html docs/watch.html",
+    "format": "prettier --write src tests scripts *.ts *.json index.html docs/watch.html"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource-variable/space-grotesk": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
