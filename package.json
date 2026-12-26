@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "cargo test --locked && npm run build && playwright test",
     "local": "npm run wasm && cargo build --locked --release --bin replica && node scripts/cluster.mjs",
-    "bench": "cargo run --locked --release --bin measure",
+    "bench": "cargo run --locked --release --bin measure && npm run wasm && node scripts/measure.mjs",
     "check": "prettier --check src tests scripts *.ts *.json index.html docs/watch.html",
     "format": "prettier --write src tests scripts *.ts *.json index.html docs/watch.html"
   },

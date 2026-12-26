@@ -197,3 +197,80 @@ fn two_phase_commit_blocks_then_recovers_and_honors_no() {
     advance(&mut w, 120);
     assert!(w.nodes.iter().all(|n| n.tx.phase == Phase::Aborted));
 }
+
+#[test]
+fn old_term_majority_does_not_directly_advance_commit() {
+    // A leader with an old entry and a new no-op receives two partial successes.
+    let mut n = Node::new(0, 2);
+    n.term = 4;
+    n.role = Role::Leader;
+    n.log = vec![
+        Entry {
+            term: 2,
+            key: "city".into(),
+            value: "Lima".into(),
+        },
+        Entry {
+            term: 4,
+            key: String::new(),
+            value: String::new(),
+        },
+    ];
+    n.matched[0] = 2;
+    let ack = |from, index, success| {
+        Input::Receive(Message {
+            from,
+            to: 0,
+            rpc: Rpc::Ack {
+                term: 4,
+                index,
+                success,
+            },
+            lamport: 0,
+            vector: [0; N],
+        })
+    };
+    for from in [1, 2] {
+        n.handle(Mode::Raft, 100, ack(from, 1, true));
+    }
+    assert_eq!(n.commit, 0);
+    for from in [1, 1] {
+        n.handle(Mode::Raft, 101, ack(from, 2, true));
+    }
+    assert_eq!(n.commit, 0);
+    n.handle(Mode::Raft, 102, ack(2, 2, true));
+    assert_eq!(n.commit, 2);
+    assert_eq!(n.store["city"], "Lima");
+    n.handle(Mode::Raft, 103, ack(2, 1, false));
+    assert_eq!(n.next[2], 3);
+}
+
+#[test]
+fn stale_candidate_cannot_win_with_a_longer_outdated_log() {
+    let mut n = Node::new(1, 2);
+    n.term = 3;
+    n.log.push(Entry {
+        term: 3,
+        key: "k".into(),
+        value: "v".into(),
+    });
+    let vote = |from, last, last_term| {
+        Input::Receive(Message {
+            from,
+            to: 1,
+            rpc: Rpc::RequestVote {
+                term: 4,
+                last,
+                last_term,
+            },
+            lamport: 0,
+            vector: [0; N],
+        })
+    };
+    n.handle(Mode::Raft, 1, vote(0, 10, 2));
+    assert_eq!(n.voted, None);
+    n.handle(Mode::Raft, 2, vote(2, 1, 3));
+    n.handle(Mode::Raft, 3, Input::Restart);
+    n.handle(Mode::Raft, 4, vote(3, 1, 3));
+    assert_eq!(n.voted, Some(2));
+}

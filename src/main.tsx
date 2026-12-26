@@ -118,7 +118,11 @@ function Transport({ view, open }: { view: View; open: (m: Modal) => void }) {
   const replay = w.now < head
   return (
     <footer>
-      <button className="runtime" onClick={() => open("runtime")}>
+      <button
+        className="runtime"
+        aria-label={local ? "Local processes" : "Simulation"}
+        onClick={() => open("runtime")}
+      >
         <Cpu />
         {local ? "Local processes" : "Simulation"}
         <ChevronDown size={14} />

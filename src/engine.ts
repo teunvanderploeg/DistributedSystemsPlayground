@@ -1,3 +1,5 @@
+import twoCrowns from "./two-crowns.json"
+
 export const protocols = {
   raft: "Raft consensus",
   clocks: "Logical clocks",
@@ -189,6 +191,10 @@ export function act(action: Action) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(action),
     })
+      .then((response) => {
+        if (!response.ok) update({ error: "The local cluster declined the command." })
+      })
+      .catch(() => update({ error: "Cannot reach the local cluster." }))
     return
   }
   if (call<Recording["tape"]>({ op: "tape" }).filter((t) => t.at <= view.w.now).length >= 256) {
@@ -235,7 +241,10 @@ export async function initialize() {
   const bytes = await (await fetch(import.meta.env.BASE_URL + "engine.wasm")).arrayBuffer()
   wasm = (await WebAssembly.instantiate(bytes)).instance.exports as unknown as Exports
   const readHash = () => {
-    if (!location.hash.startsWith("#v1=")) return load(opening("raft", 2), true)
+    if (location.hash === "#two-crowns") return load(twoCrowns as Recording, false)
+    if (!location.hash.startsWith("#v1=")) {
+      return load(opening("raft", 2), !window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    }
     try {
       if (location.hash.length > 170000) throw Error()
       const raw = atob(location.hash.slice(4).replaceAll("-", "+").replaceAll("_", "/"))

@@ -127,6 +127,7 @@ export function Stage({
     <svg
       viewBox={[(960 - 960 / zoom) / 2, (620 - 620 / zoom) / 2, 960 / zoom, 620 / zoom].join(" ")}
       className={"stage" + (cutting ? " cutting" : "") + (offline ? " blackout" : "")}
+      role="group"
       aria-label="Five-node network. Drag across links to toggle them. Select a server to inspect its state."
       onPointerDown={(e) => {
         if (e.button !== 0) return
@@ -246,7 +247,10 @@ export function Stage({
               <g className="wreck" pointerEvents="none">
                 {Array.from({ length: 14 }, (_, i) => {
                   const theta = (Math.PI * 2 * i) / 14
-                  const t = Math.min(1, Math.max(0, 1 - (w.recovery! - w.now) / 104) * 3)
+                  const t =
+                    w.recovery === null
+                      ? 1
+                      : Math.min(1, Math.max(0, 1 - (w.recovery - w.now) / 104) * 3)
                   const x = Math.cos(theta) * (105 + (i % 3) * 17) * t
                   const y = Math.sin(theta) * (120 + (i % 2) * 34) * t - 185 * t + 232 * t * t
                   return (

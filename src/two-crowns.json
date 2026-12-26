@@ -1,0 +1,66 @@
+{
+  "seed": 2,
+  "mode": "raft",
+  "now": 560,
+  "head": 721,
+  "tape": [
+    {
+      "at": 124,
+      "action": {
+        "type": "write",
+        "node": 0,
+        "key": "city",
+        "value": "Oslo"
+      }
+    },
+    {
+      "at": 158,
+      "action": {
+        "type": "write",
+        "node": 0,
+        "key": "temp",
+        "value": "18"
+      }
+    },
+    {
+      "at": 192,
+      "action": {
+        "type": "write",
+        "node": 0,
+        "key": "sky",
+        "value": "clear"
+      }
+    },
+    {
+      "at": 423,
+      "action": {
+        "type": "isolate",
+        "node": 0
+      }
+    },
+    {
+      "at": 423,
+      "action": {
+        "type": "write",
+        "node": 0,
+        "key": "city",
+        "value": "Tokyo"
+      }
+    },
+    {
+      "at": 608,
+      "action": {
+        "type": "write",
+        "node": 1,
+        "key": "city",
+        "value": "Lima"
+      }
+    },
+    {
+      "at": 667,
+      "action": {
+        "type": "heal"
+      }
+    }
+  ]
+}

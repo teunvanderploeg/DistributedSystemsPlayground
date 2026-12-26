@@ -154,3 +154,24 @@ test("local cluster replaces a worker PID and preserves the store", async ({ pag
   await expect(label).not.toContainText("PID " + pid)
   await expect(page.locator(".detail")).toContainText("Tokyo")
 })
+
+test("the published replay opens on the conflict and heals to Lima", async ({ page }) => {
+  await page.goto("/#two-crowns")
+  await expect(page.getByLabel("Timeline")).toHaveValue("560")
+  await expect(page.locator(".pending")).toHaveCount(1)
+  await expect(stats(page)).toHaveText(["2", "N2", "5"])
+  await page.getByTitle("Jump to live").click()
+  await expect(page.locator(".done")).toHaveCount(30)
+  await page.locator(".server").first().click()
+  await expect(page.locator("dd")).toContainText(["Lima"])
+})
+
+test("reduced motion starts paused and malformed recordings fail visibly", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await start(page)
+  await expect(page.getByTitle("Play", { exact: true })).toBeVisible()
+  await page.goto("/#v1=invalid!")
+  await expect(page.getByRole("alert")).toContainText("invalid")
+  await click(page, "Dismiss")
+  await expect(page.locator(".server")).toHaveCount(5)
+})
