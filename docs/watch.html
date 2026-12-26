@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#122731" />
+    <title>Quorum · A five-node failure in 31 seconds</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #122731;
+        color: #f6faf8;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+        margin: 0 auto;
+        width: min(94%, 1200px);
+      }
+      header,
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      header {
+        justify-content: space-between;
+        margin: 20px 0;
+      }
+      h1 {
+        font-size: clamp(20px, 3vw, 30px);
+        letter-spacing: -0.05em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+      }
+      a {
+        color: #75efc5;
+        font-weight: 600;
+      }
+      video {
+        width: 100%;
+        aspect-ratio: 16/9;
+        display: block;
+        border-radius: 12px;
+        background: #0e2029;
+        max-height: 76vh;
+      }
+      summary {
+        cursor: pointer;
+      }
+      details {
+        margin: 20px 0 42px;
+        max-width: 70ch;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1><img src="./quorum.svg" width="36" alt="" />Quorum</h1>
+      <nav><a href="./">Open playground</a><a href="./quorum.mp4" download>Download MP4</a></nav>
+    </header>
+    <video
+      src="./quorum.mp4"
+      poster="./poster.webp"
+      playsinline
+      controls
+      autoplay
+      muted
+      aria-label="Quorum demo with on-screen captions"
+    ></video>
+    <details>
+      <summary>Read the demo transcript</summary>
+      <p>
+        Five Raft nodes share a replicated log. Cutting off N1 leaves it unable to gather a majority. It
+        appends city = Tokyo locally. The yellow cell stays pending.
+      </p>
+      <p>
+        Three votes elect N3. The majority commits city = Lima. When the partition heals, N1 sees a newer
+        term and replaces its uncommitted suffix. Its store now agrees with the other four.
+      </p>
+      <p>
+        Rewinding to the split and playing the same inputs reproduces the election. All five nodes crash,
+        then restart in sequence. N2 wins a new term. N1 still has city = Lima in its store.
+      </p>
+    </details>
+  </body>
+</html>
